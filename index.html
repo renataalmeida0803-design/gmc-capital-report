@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Relatório Diário - Monitoramento de Carteira | GMC Capital</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+        
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            padding: 30px;
+            background: #f8f9fa;
+        }
+        
+        .stat-card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            border-left: 5px solid #ddd;
+            transition: transform 0.3s ease;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .stat-card.critical { border-left-color: #ff4d4f; }
+        .stat-card.warning { border-left-color: #faad14; }
+        .stat-card.success { border-left-color: #52c41a; }
+        .stat-card.info { border-left-color: #1890ff; }
+        
+        .stat-label {
+            color: #666;
+            font-size: 0.9rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #2d3436;
+        }
+        
+        .content-section {
+            padding: 30px;
+        }
+        
+        .section-title {
+            font-size: 1.5rem;
+            color: #2d3436;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #eee;
+        }
+        
+        .alert-card {
+            background: #fff;
+            border: 1px solid #eee;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 20px;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+        
+        .alert-card:hover {
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        }
+        
+        .alert-tag {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            margin-bottom: 15px;
+        }
+        
+        .tag-debt { background: #e6f7ff; color: #1890ff; border: 1px solid #91d5ff; }
+        .tag-new { background: #fff1f0; color: #f5222d; border: 1px solid #ffa39e; }
+        
+        .alert-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 15px;
+        }
+        
+        .alert-time {
+            font-size: 0.85rem;
+            color: #999;
+        }
+        
+        .alert-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #2d3436;
+            margin-bottom: 15px;
+        }
+        
+        .alert-body {
+            color: #4a4a4a;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+        
+        .alert-body ul {
+            list-style: none;
+            margin-top: 10px;
+        }
+        
+        .alert-body li {
+            margin-bottom: 8px;
+            padding-left: 20px;
+            position: relative;
+        }
+        
+        .alert-body li::before {
+            content: "•";
+            position: absolute;
+            left: 0;
+            color: #764ba2;
+            font-weight: bold;
+        }
+        
+        .metrics-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+        }
+        
+        .metric-item {
+            text-align: center;
+        }
+        
+        .metric-label {
+            font-size: 0.75rem;
+            color: #999;
+            margin-bottom: 5px;
+        }
+        
+        .metric-value {
+            font-weight: 700;
+            color: #2d3436;
+        }
+        
+        .metric-value.negative { color: #f5222d; }
+        .metric-value.positive { color: #52c41a; }
+        
+        .recommendation-bar {
+            margin-top: 20px;
+            padding: 12px;
+            border-radius: 8px;
+            font-weight: 700;
+            text-align: center;
+            text-transform: uppercase;
+            font-size: 0.85rem;
+        }
+        
+        .rec-reduce { background: #fff1f0; color: #f5222d; border: 1px solid #ffa39e; }
+        .rec-hold { background: #fff7e6; color: #faad14; border: 1px solid #ffe58f; }
+        
+        .source-tags {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .source-tag {
+            font-size: 0.7rem;
+            background: #f0f2f5;
+            padding: 2px 8px;
+            border-radius: 4px;
+            color: #8c8c8c;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 { font-size: 1.8rem; }
+            .stat-value { font-size: 2rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📊 Relatório Diário de Monitoramento</h1>
+            <p>Data: 31 de Outubro de 2025 (Sexta-feira) | Horário: 07:00 BRT</p>
+            <p>Período Analisado: 30/10/2025 18:00 - 31/10/2025 07:00</p>
+            <p style="font-size: 0.9rem; margin-top: 10px; opacity: 0.8;">
+                Fontes consultadas: 47 | Notícias analisadas: 1.283 | Alertas gerados: 8
+            </p>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card critical">
+                <div class="stat-label">🚨 Alertas Críticos</div>
+                <div class="stat-value">3</div>
+            </div>
+            <div class="stat-card warning">
+                <div class="stat-label">⚠️ Alertas de Atenção</div>
+                <div class="stat-value">5</div>
+            </div>
+            <div class="stat-card success">
+                <div class="stat-label">✅ Sem Alterações</div>
+                <div class="stat-value">12</div>
+            </div>
+            <div class="stat-card info">
+                <div class="stat-label">📈 Oportunidades</div>
+                <div class="stat-value">2</div>
+            </div>
+        </div>
+
+        <div class="content-section">
+            <h2 class="section-title">🚨 Alertas Críticos - Ação Imediata Requerida</h2>
+            
+            <!-- Alerta 1 -->
+            <div class="alert-card">
+                <div class="alert-header">
+                    <div>
+                        <span class="alert-tag tag-debt">CEMIG - DEBÊNTURE</span>
+                        <span class="alert-tag tag-new">NOVO</span>
+                    </div>
+                    <span class="alert-time">Detectado: 06:23 BRT</span>
+                </div>
+                <h3 class="alert-title">⚠️ Detecção de Padrão Anômalo: Possível Downgrade Iminente</h3>
+                <div class="alert-body">
+                    Nossa IA identificou 5 sinais convergentes que historicamente precedem rebaixamentos de rating em empresas do setor elétrico:
+                    <ul>
+                        <li><strong>Dívida Bruta/EBITDA:</strong> Subiu de 3.2x para 3.9x no último trimestre (meta: <3.5x)</li>
+                        <li><strong>CVM:</strong> Publicação do ITR com 5 dias de atraso (incomum para CEMIG)</li>
+                        <li><strong>Sentiment:</strong> 73% negativo nas últimas 48h (↑ 45% vs média 30 dias)</li>
+                        <li><strong>Mercado:</strong> Spread da debênture aumentou 28 bps ontem (maior variação em 6 meses)</li>
+                        <li><strong>Notícias:</strong> Valor Econômico reportou "dificuldades em renegociação com credores"</li>
+                    </ul>
+                </div>
+                <div class="metrics-row">
+                    <div class="metric-item">
+                        <div class="metric-label">Score de Risco IA</div>
+                        <div class="metric-value negative">87/100 (↑ 23)</div>
+                    </div>
+                    <div class="metric-item">
+                        <div class="metric-label">Prob. Downgrade 30d</div>
+                        <div class="metric-value negative">68%</div>
+                    </div>
+                    <div class="metric-item">
+                        <div class="metric-label">Sentimento Mercado</div>
+                        <div class="metric-value negative">-73 (Muito Negativo)</div>
+                    </div>
+                    <div class="metric-item">
+                        <div class="metric-label">Posição Clientes</div>
+                        <div class="metric-value">R$ 4.2M (8 clientes)</div>
+                    </div>
+                </div>
+                <div class="recommendation-bar rec-reduce">
+                    RECOMENDAÇÃO: REDUZIR EXPOSIÇÃO
+                </div>
+                <div class="source-tags">
+                    <span class="source-tag">📰 Valor Econômico</span>
+                    <span class="source-tag">📊 CVM (ITR 3T25)</span>
+                    <span class="source-tag">📈 B3 (Spread)</span>
+                    <span class="source-tag">🏦 BTG Research</span>
+                    <span class="source-tag">📉 Bloomberg</span>
+                </div>
+            </div>
+
+            <!-- Alerta 2 -->
+            <div class="alert-card">
+                <div class="alert-header">
+                    <div>
+                        <span class="alert-tag tag-debt">BRAVA ENERGIA - DEBÊNTURE</span>
+                    </div>
+                    <span class="alert-time">Detectado: 05:47 BRT</span>
+                </div>
+                <h3 class="alert-title">🛢️ Risco Setorial: Queda Abrupta no Preço do Petróleo</h3>
+                <div class="alert-body">
+                    Brent caiu 6.3% ontem (maior queda em 2025). Análise de sensibilidade indica impacto direto na capacidade de pagamento da Brava:
+                    <ul>
+                        <li><strong>Break-even:</strong> Preço atual ($68) está apenas 4% acima do break-even operacional</li>
+                        <li><strong>Covenants:</strong> Risco de quebra de covenant de alavancagem no 4T25 se Brent < $65</li>
+                    </ul>
+                </div>
+                <div class="metrics-row">
+                    <div class="metric-item">
+                        <div class="metric-label">Score de Risco IA</div>
+                        <div class="metric-value negative">72/100</div>
+                    </div>
+                    <div class="metric-item">
+                        <div class="metric-label">Margem de Segurança</div>
+                        <div class="metric-value negative">4.2% (↓ 12%)</div>
+                    </div>
+                    <div class="metric-item">
+                        <div class="metric-label">Volatilidade Ativo</div>
+                        <div class="metric-value negative">↑ 18%</div>
+                    </div>
+                    <div class="metric-item">
+                        <div class="metric-label">Posição Clientes</div>
+                        <div class="metric-value">R$ 1.8M (3 clientes)</div>
+                    </div>
+                </div>
+                <div class="recommendation-bar rec-reduce">
+                    RECOMENDAÇÃO: REDUZIR EXPOSIÇÃO
+                </div>
+                <div class="source-tags">
+                    <span class="source-tag">🌍 Reuters Energy</span>
+                    <span class="source-tag">📊 Goldman Sachs Commodities</span>
+                    <span class="source-tag">📈 ICE Brent</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
